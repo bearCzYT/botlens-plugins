@@ -1,0 +1,14 @@
+{ "id": "export-email", "name": "Export: e-mail (SMTP)", "version": "0.1.0", "apiVersion": 1, "main": "index.js",
+  "description": "Adds an exporter that e-mails the rendered template (HTML + plain text) through your own SMTP server. Credentials are stored encrypted as a connection.",
+  "requires": ["smtp"],
+  "connectionKinds": [ { "kind": "smtp", "label": "SMTP server", "fields": [
+    { "key": "host", "label": "Host", "placeholder": "smtp.example.com" },
+    { "key": "port", "label": "Port", "placeholder": "465 (tls) / 587 (starttls) / 25 (none)" },
+    { "key": "secure", "label": "Security", "placeholder": "tls | starttls | none" },
+    { "key": "user", "label": "Username", "optional": true },
+    { "key": "from", "label": "From address", "placeholder": "bot@example.com" },
+    { "key": "password", "label": "Password", "secret": true, "optional": true } ],
+    "presets": [
+      { "id": "gmail", "label": "Gmail (app password)", "values": { "host": "smtp.gmail.com", "port": "465", "secure": "tls" } },
+      { "id": "outlook", "label": "Outlook / Microsoft 365", "values": { "host": "smtp.office365.com", "port": "587", "secure": "starttls" } } ] } ],
+  "ui": { "settings": [ { "key": "connectionId", "label": "SMTP connection", "type": "connection", "kind": "smtp" } ] } }

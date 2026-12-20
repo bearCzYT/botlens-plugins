@@ -1,0 +1,2 @@
+{ "id": "export-webhook", "name": "Export: webhook (Slack, Teams, Discord)", "version": "0.1.0", "apiVersion": 1, "main": "index.js",
+  "description": "Adds an exporter that posts the rendered template to an incoming-webhook URL (Slack, Microsoft Teams, Discord, or generic JSON)." }
