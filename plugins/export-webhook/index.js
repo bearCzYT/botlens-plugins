@@ -24,7 +24,7 @@ exports.activate = function activate(ctx) {
     async run(input, o) {
       const url = new URL(o.url || '');
       if (url.protocol !== 'https:') throw new Error('Webhook URL must be https');
-      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload((o.format || 'slack').toLowerCase(), input.title, input.markdown)) });
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload((o.format || 'slack').toLowerCase(), input.title, input.markdown)), signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw new Error(`Webhook returned ${r.status}`);
       return { message: `Posted to ${url.hostname}` };
     },

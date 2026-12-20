@@ -5,6 +5,7 @@ const { createHash } = require('crypto');
 const { spawn, execFile } = require('child_process');
 
 const PORT = 8178;
+const MODEL_RE = /^[a-z0-9][a-z0-9._-]{0,40}$/i;
 let stopFn;
 
 exports.activate = function activate(ctx) {
@@ -14,6 +15,7 @@ exports.activate = function activate(ctx) {
   const save = () => fs.writeFileSync(stateFile, JSON.stringify(st, null, 2));
   let proc, lastError = '';
   const progress = (phase, pct) => ctx.bus.emit('addon.progress', { id: 'whisper-local', phase, pct });
+  let installing = false;
   const running = () => !!proc && proc.exitCode === null;
 
   /** Streams a URL to disk and returns the SHA-256 of what was written. */
@@ -37,7 +39,7 @@ exports.activate = function activate(ctx) {
   }
 
   async function findAsset(variant) {
-    const r = await fetch('https://api.github.com/repos/ggml-org/whisper.cpp/releases?per_page=30', { headers: { 'user-agent': 'botlens' } });
+    const r = await fetch('https://api.github.com/repos/ggml-org/whisper.cpp/releases?per_page=30', { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'botlens' } });
     if (!r.ok) throw new Error(`GitHub API error ${r.status}`);
     const wanted = variant === 'cuda'
       ? [/^whisper-bin-win-cuda-12.*-x64\.zip$/, /^whisper-cublas-12.*-bin-x64\.zip$/] : [/^whisper-bin-x64\.zip$/];
@@ -50,9 +52,15 @@ exports.activate = function activate(ctx) {
 
   /** The Hugging Face LFS hash of a model file (first response, before the CDN redirect). */
   async function modelSha(url) {
-    const r = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: { 'user-agent': 'botlens' } });
+    const r = await fetch(url, { signal: AbortSignal.timeout(30000), method: 'HEAD', redirect: 'manual', headers: { 'user-agent': 'botlens' } });
     return String(r.headers.get('x-linked-etag') ?? '').replace(/"/g, '');
   }
+
+  /** Streaming SHA-256 (models are up to ~3 GB; never read them into memory). */
+  const hashFile = f => new Promise((res, rej) => {
+    const h = createHash('sha256'); const s = fs.createReadStream(f);
+    s.on('data', d => h.update(d)); s.on('error', rej); s.on('end', () => res(h.digest('hex')));
+  });
 
   const findExe = dir => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -63,7 +71,7 @@ exports.activate = function activate(ctx) {
     return '';
   };
   const unzip = (zip, dest) => new Promise((res, rej) =>
-    execFile('powershell.exe', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${dest}' -Force`], e => (e ? rej(e) : res())));
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Expand-Archive -LiteralPath $args[0] -DestinationPath $args[1] -Force', zip, dest], e => (e ? rej(e) : res())));
 
   function stop() { if (running()) proc.kill(); proc = undefined; }
 
@@ -82,7 +90,14 @@ exports.activate = function activate(ctx) {
 
   async function install() {
     if (process.platform !== 'win32') throw new Error('Automatic install is Windows-only for now');
+    if (installing) throw new Error('An install is already running');
     const { model, variant } = ctx.settings.get();
+    if (!MODEL_RE.test(String(model))) throw new Error('Invalid model name');
+    installing = true;
+    try { await doInstall(model, variant); } finally { installing = false; }
+  }
+
+  async function doInstall(model, variant) {
     stop();
     const bin = path.join(ctx.dataDir, 'bin'), models = path.join(ctx.dataDir, 'models');
     fs.mkdirSync(models, { recursive: true });
@@ -102,7 +117,7 @@ exports.activate = function activate(ctx) {
     const murl = `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${model}.bin`;
     const want = await modelSha(murl);
     if (!want) throw new Error('Could not obtain a checksum for the model; refusing to install');
-    if (!fs.existsSync(modelFile) || createHash('sha256').update(fs.readFileSync(modelFile)).digest('hex') !== want) {
+    if (!fs.existsSync(modelFile) || await hashFile(modelFile) !== want) {
       const got = await download(murl, modelFile + '.part', `Downloading model ${model}`);
       if (got !== want) { fs.rmSync(modelFile + '.part', { force: true }); throw new Error('Checksum mismatch for the model; install aborted'); }
       fs.renameSync(modelFile + '.part', modelFile);

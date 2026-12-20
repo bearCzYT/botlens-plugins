@@ -21,6 +21,7 @@ function wav16kMono(pcm48) {
 
 exports.activate = function activate(ctx) {
   let on = false;
+  stopCaptions = () => { if (on) { on = false; ctx.bus.emit('captions.state', { on: false }); } };
   const bufs = new Map();   // userId -> { chunks, bytes, timer }
   const names = new Map();  // userId -> display name
   let queue = Promise.resolve();
@@ -39,7 +40,7 @@ exports.activate = function activate(ctx) {
     form.append('model', c.config.model || 'whisper-1');
     form.append('response_format', 'json');
     if (c.config.language) form.append('language', c.config.language);
-    const r = await fetch(c.config.endpoint.replace(/\/+$/, '') + '/audio/transcriptions', { method: 'POST', body: form, headers: key ? { Authorization: `Bearer ${key}` } : {} });
+    const r = await fetch(c.config.endpoint.replace(/\/+$/, '') + '/audio/transcriptions', { method: 'POST', signal: AbortSignal.timeout(60000), body: form, headers: key ? { Authorization: `Bearer ${key}` } : {} });
     if (!r.ok) throw new Error(`STT ${r.status}`);
     const text = String((await r.json()).text ?? '').trim();
     if (text) ctx.bus.emit('caption', { userId, name: names.get(userId) ?? userId, text, at: Date.now() });
@@ -70,3 +71,6 @@ exports.activate = function activate(ctx) {
     return { on };
   });
 };
+
+let stopCaptions;
+exports.deactivate = function deactivate() { stopCaptions?.(); };

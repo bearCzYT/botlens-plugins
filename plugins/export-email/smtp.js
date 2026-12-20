@@ -5,11 +5,19 @@ const tls = require('tls');
 const b64 = (s, wrap) => { const x = Buffer.from(s, 'utf8').toString('base64'); return wrap ? x.replace(/(.{76})/g, '$1\r\n') : x; };
 const encodeHeader = s => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
 
+/** Header values must be a single line; addresses must look like addresses. */
+const ADDR = /^[^\s<>"',;\r\n]+@[^\s<>"',;\r\n]+$/;
+function checkAddresses(list, what) {
+  const items = list.split(/[,;]\s*/).map(x => x.trim()).filter(Boolean);
+  if (!items.length || !items.every(a => ADDR.test(a))) throw new Error(`Invalid ${what} address`);
+  return items;
+}
+
 /** Builds a multipart/alternative message (plain + HTML), base64 bodies, CRLF line endings. */
 function buildMessage({ from, to, subject, text, html }) {
   const boundary = '=_botlens_' + Math.random().toString(36).slice(2);
   return [
-    `From: ${from}`, `To: ${to}`, `Subject: ${encodeHeader(subject)}`, 'MIME-Version: 1.0', `Date: ${new Date().toUTCString()}`,
+    `From: ${from.replace(/[\r\n]+/g, ' ')}`, `To: ${to}`, `Subject: ${encodeHeader(subject)}`, 'MIME-Version: 1.0', `Date: ${new Date().toUTCString()}`,
     `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
     `--${boundary}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text, true),
     `--${boundary}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(html, true),
@@ -20,6 +28,11 @@ function buildMessage({ from, to, subject, text, html }) {
 /** Minimal SMTP client: implicit TLS, STARTTLS or plain; AUTH PLAIN. */
 async function sendMail(o) {
   const secure = o.secure || 'tls';
+  const fromAddr = o.from.replace(/^.*<|>.*$/g, '').trim();
+  checkAddresses(fromAddr, 'sender');
+  const rcpts = checkAddresses(o.to, 'recipient');
+  o = { ...o, to: rcpts.join(', ') };
+  if (secure === 'none' && o.user && !['localhost', '127.0.0.1', '::1'].includes(o.host)) throw new Error('Refusing to send a password over an unencrypted connection; use TLS or STARTTLS');
   let sock = await new Promise((res, rej) => {
     const s = secure === 'tls' ? tls.connect({ host: o.host, port: o.port, servername: o.host }, () => res(s)) : net.connect({ host: o.host, port: o.port }, () => res(s));
     s.once('error', rej); s.setTimeout(20000, () => rej(new Error('SMTP timeout')));
@@ -45,6 +58,7 @@ async function sendMail(o) {
     if (!ok.includes(r.code)) throw new Error(`SMTP ${r.code}: ${r.text.split('\n').pop()}`);
     return r;
   };
+  const timer = setTimeout(() => sock.destroy(new Error('SMTP timeout')), 45000);
   try {
     await cmd(null, [220]);
     await cmd('EHLO botlens', [250]);
@@ -57,13 +71,13 @@ async function sendMail(o) {
       await cmd('EHLO botlens', [250]);
     }
     if (o.user) await cmd('AUTH PLAIN ' + Buffer.from(`\0${o.user}\0${o.pass ?? ''}`).toString('base64'), [235]);
-    await cmd(`MAIL FROM:<${o.from.replace(/^.*<|>.*$/g, '')}>`, [250]);
-    for (const rcpt of o.to.split(/[,;]\s*/).filter(Boolean)) await cmd(`RCPT TO:<${rcpt}>`, [250, 251]);
+    await cmd(`MAIL FROM:<${fromAddr}>`, [250]);
+    for (const rcpt of rcpts) await cmd(`RCPT TO:<${rcpt}>`, [250, 251]);
     await cmd('DATA', [354]);
     const body = buildMessage(o).replace(/\r\n\./g, '\r\n..');
     await cmd(body + '\r\n.', [250]);
     await cmd('QUIT', [221]).catch(() => {});
-  } finally { sock.destroy(); }
+  } finally { clearTimeout(timer); sock.destroy(); }
 }
 
-module.exports = { sendMail, buildMessage };
+module.exports = { sendMail, buildMessage, checkAddresses };

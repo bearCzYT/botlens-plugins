@@ -47,12 +47,12 @@ exports.activate = function activate(ctx) {
     queue = queue.then(async () => {
       try {
         const context = await buildContext(ctx, m.content);
-        if (!context) { await ctx.call('discord.sendMessage', { channelId: m.channelId, content: 'There are no transcripts or reports yet.', replyTo: m.id }); return; }
+        if (!context) { await ctx.call('discord.sendMessage', { channelId: m.channelId, content: 'There are no transcripts or reports yet.', replyTo: m.id, noMentions: true }); return; }
         const answer = await ctx.call('report.complete', { system: SYSTEM, text: `${context}\n\n---\nQuestion: ${m.content}` });
         const parts = chunk(answer || '(empty answer)');
-        for (let i = 0; i < parts.length; i++) await ctx.call('discord.sendMessage', { channelId: m.channelId, content: parts[i], replyTo: i === 0 ? m.id : undefined });
+        for (let i = 0; i < parts.length; i++) await ctx.call('discord.sendMessage', { channelId: m.channelId, content: parts[i], replyTo: i === 0 ? m.id : undefined, noMentions: true });
       } catch (e) {
-        await ctx.call('discord.sendMessage', { channelId: m.channelId, content: `⚠ ${String(e.message ?? e).slice(0, 300)}`, replyTo: m.id }).catch(() => {});
+        await ctx.call('discord.sendMessage', { channelId: m.channelId, content: `⚠ ${String(e.message ?? e).slice(0, 300)}`, replyTo: m.id, noMentions: true }).catch(() => {});
       }
     });
   });

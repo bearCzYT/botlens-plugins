@@ -49,7 +49,7 @@ exports.activate = function activate(ctx) {
     const fail = async r => { throw new Error(`LLM error ${r.status}: ${(await r.text()).slice(0, 300)}`); };
     if (c.protocol === 'anthropic') {
       const r = await fetch(`${c.base}/v1/messages`, {
-        method: 'POST',
+        method: 'POST', signal: AbortSignal.timeout(300000),
         headers: { 'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({ model: c.model, max_tokens: 4096, system, messages: [{ role: 'user', content: text }] }),
       });
@@ -61,7 +61,7 @@ exports.activate = function activate(ctx) {
     const url = azure ? `${c.base}/chat/completions?api-version=${c.apiVersion}` : `${c.base}/chat/completions`;
     const headers = { 'content-type': 'application/json' };
     if (c.key) headers[azure ? 'api-key' : 'Authorization'] = azure ? c.key : `Bearer ${c.key}`;
-    const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ model: c.model, messages: [{ role: 'system', content: system }, { role: 'user', content: text }] }) });
+    const r = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(300000), headers, body: JSON.stringify({ model: c.model, messages: [{ role: 'system', content: system }, { role: 'user', content: text }] }) });
     if (!r.ok) await fail(r);
     const j = await r.json();
     return j.choices?.[0]?.message?.content ?? '';

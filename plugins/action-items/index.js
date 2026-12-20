@@ -36,7 +36,7 @@ exports.activate = function activate(ctx) {
       pipe(dir, 'done', 100, `${r.actions.length} action(s), ${r.decisions.length} decision(s)`);
       const ch = ctx.settings.get().postChannelId;
       if (ch && (r.actions.length || r.decisions.length)) {
-        await ctx.call('discord.sendMessage', { channelId: ch, embeds: [{
+        await ctx.call('discord.sendMessage', { channelId: ch, noMentions: true, embeds: [{
           title: 'Meeting action items', color: '#7c8cff', timestamp: true,
           fields: [
             ...(r.actions.length ? [{ name: 'Action items', value: r.actions.map(x => `• **${x.owner || 'unassigned'}** – ${x.task}${x.due ? ` (${x.due})` : ''}`).join('\n').slice(0, 1000), inline: false }] : []),

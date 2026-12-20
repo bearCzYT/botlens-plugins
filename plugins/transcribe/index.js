@@ -18,7 +18,7 @@ exports.activate = function activate(ctx) {
     if (c.config.language) form.append('language', c.config.language);
     const gloss = String(ctx.settings.get().glossary || '').trim();
     if (gloss) form.append('prompt', gloss.slice(0, 400));
-    const res = await fetch(url, { method: 'POST', body: form, headers: key ? { Authorization: `Bearer ${key}` } : {} });
+    const res = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(900000), body: form, headers: key ? { Authorization: `Bearer ${key}` } : {} });
     if (!res.ok) throw new Error(`Transcription failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
     return res.json();
   }

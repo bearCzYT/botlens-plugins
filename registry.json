@@ -11,7 +11,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "7db3064f52cc8492ee793a3f0a5f8e84327bbc3251f7b042a31746d27648e2e8"
+          "sha256": "ba483974ad3c3814f887b10f6d30d5d4416d6a96b341903882f1a7b0a6dc482b"
         },
         {
           "path": "plugin.json",
@@ -49,7 +49,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "330485a4c9c4b160512a258c6811267c8b84e0b3065792b2796577e864bd2605"
+          "sha256": "2dafdc75f8105275101cab75dcfa297d8d7a1fccccd7414ec644f121a2522d4a"
         },
         {
           "path": "plugin.json",
@@ -77,7 +77,7 @@
         },
         {
           "path": "smtp.js",
-          "sha256": "7da144aca991a2dc0745d3384ea695c915978c96596eac94f1ff0cab3c916cff"
+          "sha256": "d9b3e57489229402e3c7cc2351c2e6af1277a826dfdc9221aa86e3cf5dec1b7c"
         }
       ]
     },
@@ -109,7 +109,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "6e63eafbbc8956226d2d2387d14ad07b1c2bedb8ee7333dd74338d196af5fd51"
+          "sha256": "ecf4faa85d0702764f7b741ca8e22316dbf0b52d77be0c917da1e68120dbd7e7"
         },
         {
           "path": "plugin.json",
@@ -127,7 +127,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "713406aa08eba812db6aa0bc26a191309225aa40787d5b6c2fd91b2e6e2642ce"
+          "sha256": "099caae9f022bc041b3317c0348d35524c64e845a378673cd029e5c9a2a99983"
         },
         {
           "path": "plugin.json",
@@ -147,7 +147,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "61f61229166f05e18dd7bdbb7c0d777755f13d5d404dff194e2845395cf22cab"
+          "sha256": "b7b285866a2ff4f54639a74e9098d4c3b7599ddf03a7ee95c32bceb81cf9a3f5"
         },
         {
           "path": "plugin.json",
@@ -175,7 +175,7 @@
         },
         {
           "path": "index.js",
-          "sha256": "a0b0a41362372cc4beca109b187fbc0661d706f3f7e1f761857e781969efe72b"
+          "sha256": "19c44c0fa909a3bfcbd57cda9a95462bee85b7115bba56f1139aaa9edc35e77e"
         },
         {
           "path": "plugin.json",
@@ -193,7 +193,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "3a3a6fa2e6a089ea4ac7e92b1f7c53bac0a102f444425a7519cd7bd04dea1463"
+          "sha256": "1f607b3bbc47ba246f2ea1352527bb1c86e045e1c3c074067291349c56ed0cc0"
         },
         {
           "path": "plugin.json",

@@ -34,3 +34,17 @@ test('speaks SMTP: EHLO, AUTH, MAIL, RCPT, DATA with dot-stuffing', async () => 
   assert.ok(body.includes('Subject: =?UTF-8?B?'));
   assert.ok(seen.some(l => l.startsWith('AUTH PLAIN')));
 });
+
+const { checkAddresses, buildMessage: bm } = require('../plugins/export-email/smtp');
+test('smtp: addresses with CR/LF or extra headers are rejected (header injection)', () => {
+  assert.throws(() => checkAddresses('a@b.cz\r\nBcc: evil@x.cz', 'recipient'), /Invalid/);
+  assert.throws(() => checkAddresses('not-an-address', 'recipient'), /Invalid/);
+  assert.deepEqual(checkAddresses('a@b.cz, c@d.cz', 'recipient'), ['a@b.cz', 'c@d.cz']);
+});
+test('smtp: subject with newlines is encoded, from cannot add headers', () => {
+  const m = bm({ from: 'a@b.cz\r\nBcc: x@y.cz', to: 'c@d.cz', subject: 'hi\r\nBcc: x@y.cz', text: 't', html: 'h' });
+  assert.ok(!/\r\nBcc:/.test(m));
+});
+test('smtp: refuses to send a password without encryption to a remote host', async () => {
+  await assert.rejects(sendMail({ host: 'mail.example.com', port: 25, secure: 'none', user: 'u', pass: 'p', from: 'a@b.cz', to: 'c@d.cz', subject: 's', text: 't', html: 'h' }), /unencrypted/);
+});
