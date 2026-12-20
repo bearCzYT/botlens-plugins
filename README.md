@@ -12,6 +12,9 @@ everything here is downloaded **on demand** from the *Plugins* tab. Nothing is b
 | `export-pdf` | PDF exporter |
 | `export-email` | SMTP e-mail exporter |
 | `export-webhook` | Slack / Teams / Discord webhook exporter |
+| `action-items` | Extracts action items and decisions (JSON → Markdown), optional embed to a channel |
+| `meeting-chat` | A chosen Discord channel where the bot answers questions from your transcripts and reports |
+| `audio-post` | Mix-down of all speakers into one normalised WAV, optional silence shortening |
 
 ## How installation stays safe
 `registry.json` lists every file of every plugin with its SHA-256. BotLens verifies each hash before writing

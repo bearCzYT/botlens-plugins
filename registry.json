@@ -2,6 +2,42 @@
   "version": 1,
   "plugins": [
     {
+      "id": "action-items",
+      "name": "Action items & decisions",
+      "version": "0.1.0",
+      "description": "Extracts action items (who, what, by when) and decisions from the transcript and optionally posts them as an embed. Uses the LLM connection of the Meeting report plugin.",
+      "apiVersion": 1,
+      "requires": [],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "7db3064f52cc8492ee793a3f0a5f8e84327bbc3251f7b042a31746d27648e2e8"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "b7f12907d19e855a2d2415f32d012fd7dc830734cabf403dac77a97f52881dbd"
+        }
+      ]
+    },
+    {
+      "id": "audio-post",
+      "name": "Audio mix-down",
+      "version": "0.1.0",
+      "description": "Mixes all speaker tracks into one normalised WAV (mix.wav) for easy listening, optionally shortening long silences.",
+      "apiVersion": 1,
+      "requires": [],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "991238aa6058d0895dae6eeb9f7d704cf8f296f4f0363d2cc278075b3ac9dc3c"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "9b14b8aa2afb3a8a391b008469b99630c3579fa32b2da4713a4d2b57eeb41d22"
+        }
+      ]
+    },
+    {
       "id": "captions",
       "name": "Live captions",
       "version": "0.1.0",
@@ -82,6 +118,24 @@
       ]
     },
     {
+      "id": "meeting-chat",
+      "name": "Ask your meetings (chat)",
+      "version": "0.1.0",
+      "description": "Pick one Discord channel where the bot answers questions about your recorded meetings, using their transcripts and reports. Uses the LLM connection of the Meeting report plugin.",
+      "apiVersion": 1,
+      "requires": [],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "713406aa08eba812db6aa0bc26a191309225aa40787d5b6c2fd91b2e6e2642ce"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "0fbce846bc452ec3e3e99d0fb25cdc0b78d566033e825ba3ab5f15f2d254f2b5"
+        }
+      ]
+    },
+    {
       "id": "report",
       "name": "Meeting report (LLM)",
       "version": "0.3.0",
@@ -93,7 +147,7 @@
       "files": [
         {
           "path": "index.js",
-          "sha256": "6c3517158afc791c446e2fa3b5679e668df567578de0f902b83d61e0fa222843"
+          "sha256": "61f61229166f05e18dd7bdbb7c0d777755f13d5d404dff194e2845395cf22cab"
         },
         {
           "path": "plugin.json",
@@ -121,11 +175,11 @@
         },
         {
           "path": "index.js",
-          "sha256": "9da322764733329db33b03febfc4d444324fbf71e86d673b42ce9b987afbe9ed"
+          "sha256": "a0b0a41362372cc4beca109b187fbc0661d706f3f7e1f761857e781969efe72b"
         },
         {
           "path": "plugin.json",
-          "sha256": "d3a28df52a75709ff66a05dba7e7aaf5b7745fe7d788a91ec5ef53fc79cd8ae9"
+          "sha256": "9841335d01a3e44e03aad3eb9d242440511c118f95dbd034613f54a5cd83fb40"
         }
       ]
     },

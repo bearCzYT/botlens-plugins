@@ -1,0 +1,19 @@
+{
+  "id": "action-items",
+  "name": "Action items & decisions",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "Extracts action items (who, what, by when) and decisions from the transcript and optionally posts them as an embed. Uses the LLM connection of the Meeting report plugin.",
+  "dependsOn": ["report"],
+  "ui": {
+    "settings": [
+      { "key": "auto", "label": "Extract automatically when a transcript is ready", "type": "boolean", "default": true },
+      { "key": "postChannelId", "label": "Post action items to channel", "type": "discord-channel", "hint": "Optional. Posted as an embed." }
+    ]
+  },
+  "recordingStage": {
+    "id": "actions", "label": "Action items", "output": "actions.md", "needs": "transcript.md",
+    "run": { "label": "Extract", "rpc": "run" }
+  }
+}

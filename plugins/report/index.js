@@ -7,7 +7,7 @@ const PROMPT = `You write meeting reports from a speaker-labelled transcript. Ea
 "[hh:mm:ss] **Speaker:** text". Attribute statements, decisions and tasks to the right speaker by name.
 Output Markdown with sections: Summary, Decisions, Action items (owner, task, due if mentioned),
 Open questions, and Per-speaker highlights.
-Use only information present in the transcript. Write in the language of the transcript.`;
+Note who responds to whom (e.g. "X objected to Y's proposal"). Use only information present in the transcript. Write in the language of the transcript.`;
 const PART_PROMPT = `You receive one part of a long, speaker-labelled meeting transcript. Write detailed notes for this part:
 key points, decisions, action items with owners, open questions. Keep speaker names. Use only the text given.`;
 const MERGE_PROMPT = PROMPT + `\nThe input is a set of notes made from consecutive parts of the transcript; merge them into one report and deduplicate.`;
@@ -75,10 +75,14 @@ exports.activate = function activate(ctx) {
     } catch { return ''; }
   }
 
+  async function glossaryNote() {
+    try { const g = await ctx.call('transcribe.glossary'); return g ? 'Glossary (correct spellings): ' + g + '\n\n' : ''; } catch { return ''; }
+  }
+
   async function make(dir, text) {
     pipe(dir, 'running', 10, 'Waiting for the LLM');
     try {
-      const head = header(dir);
+      const head = (await glossaryNote()) + header(dir);
       let out;
       if (text.length <= SINGLE_MAX) out = await complete(PROMPT, head + text);
       else {
@@ -104,6 +108,7 @@ exports.activate = function activate(ctx) {
     }
   }
 
+  ctx.rpc('complete', a => complete(String(a.system), String(a.text)));
   ctx.rpc('run', a => make(a.dir, fs.readFileSync(path.join(a.dir, 'transcript.md'), 'utf8')));
   ctx.bus.on('transcript.ready', t => {
     const s = ctx.settings.get();

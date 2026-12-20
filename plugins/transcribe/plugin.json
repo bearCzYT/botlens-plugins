@@ -26,7 +26,8 @@
   "ui": {
     "settings": [
       { "key": "connectionId", "label": "Transcription connection", "type": "connection", "kind": "stt" },
-      { "key": "auto", "label": "Transcribe automatically after a recording", "type": "boolean", "default": true }
+      { "key": "auto", "label": "Transcribe automatically after a recording", "type": "boolean", "default": true },
+      { "key": "glossary", "label": "Glossary (names, project terms)", "type": "text", "default": "", "placeholder": "Acme, Kubernetes, Novák, ...", "hint": "Comma-separated words that Whisper should spell correctly. Also given to the report." }
     ]
   },
   "recordingStage": {

@@ -16,6 +16,8 @@ exports.activate = function activate(ctx) {
     form.append('model', c.config.model || 'whisper-1');
     form.append('response_format', 'verbose_json');
     if (c.config.language) form.append('language', c.config.language);
+    const gloss = String(ctx.settings.get().glossary || '').trim();
+    if (gloss) form.append('prompt', gloss.slice(0, 400));
     const res = await fetch(url, { method: 'POST', body: form, headers: key ? { Authorization: `Bearer ${key}` } : {} });
     if (!res.ok) throw new Error(`Transcription failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
     return res.json();
@@ -58,6 +60,7 @@ exports.activate = function activate(ctx) {
     catch (e) { pipe(dir, 'error', 0, String(e.message ?? e)); throw e; }
   };
 
+  ctx.rpc('glossary', () => String(ctx.settings.get().glossary || ''));
   ctx.rpc('run', a => run(a.dir));
   ctx.bus.on('recording.finished', rec => {
     const s = ctx.settings.get();

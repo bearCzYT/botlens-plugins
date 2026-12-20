@@ -1,0 +1,17 @@
+{
+  "id": "meeting-chat",
+  "name": "Ask your meetings (chat)",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "Pick one Discord channel where the bot answers questions about your recorded meetings, using their transcripts and reports. Uses the LLM connection of the Meeting report plugin.",
+  "dependsOn": ["report"],
+  "ui": {
+    "settings": [
+      { "key": "chatChannelId", "label": "Channel for questions", "type": "discord-channel", "hint": "The bot answers every message written here. Choose a private channel." },
+      { "key": "allowedUsers", "label": "Only answer these user IDs (optional)", "type": "text", "default": "", "placeholder": "123456789012345678, ...", "hint": "Empty = anyone who can write in that channel." },
+      { "key": "meetings", "label": "How many recent meetings to include", "type": "select", "default": "5", "options": [
+        { "value": "3", "label": "3" }, { "value": "5", "label": "5" }, { "value": "10", "label": "10" }, { "value": "20", "label": "20" } ] }
+    ]
+  }
+}

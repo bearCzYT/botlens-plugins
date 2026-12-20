@@ -1,0 +1,18 @@
+{
+  "id": "audio-post",
+  "name": "Audio mix-down",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "Mixes all speaker tracks into one normalised WAV (mix.wav) for easy listening, optionally shortening long silences.",
+  "ui": {
+    "settings": [
+      { "key": "auto", "label": "Create mix.wav automatically after a recording", "type": "boolean", "default": false },
+      { "key": "shortenSilence", "label": "Shorten silences longer than 3 s", "type": "boolean", "default": true }
+    ]
+  },
+  "recordingStage": {
+    "id": "mix", "label": "Audio mix", "output": "mix.wav", "needs": "meeting.json",
+    "run": { "label": "Mix", "rpc": "run" }
+  }
+}
