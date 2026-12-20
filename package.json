@@ -4,5 +4,5 @@
   "private": true,
   "license": "MIT",
   "description": "Official optional plugins for BotLens, installed on demand from inside the app.",
-  "scripts": { "registry": "node scripts/build-registry.js", "test": "node --test test/" }
+  "scripts": { "registry": "node scripts/build-registry.js", "test": "node --test test/*.test.js" }
 }
