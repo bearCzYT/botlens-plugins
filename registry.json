@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "captions",
+      "name": "Live captions",
+      "version": "0.1.0",
+      "description": "Near-live captions in the voice room: each finished utterance is sent to your speech-to-text connection and shown with the speaker's name. Needs a fast STT endpoint (e.g. Local Whisper).",
+      "apiVersion": 1,
+      "requires": [
+        "stt"
+      ],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "330485a4c9c4b160512a258c6811267c8b84e0b3065792b2796577e864bd2605"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f8fe06b7fa7ce0ab285f9a94eba42204fa5d0a34f1f180b284ed70643ecf2a5d"
+        }
+      ]
+    },
+    {
+      "id": "export-email",
+      "name": "Export: e-mail (SMTP)",
+      "version": "0.1.0",
+      "description": "Adds an exporter that e-mails the rendered template (HTML + plain text) through your own SMTP server. Credentials are stored encrypted as a connection.",
+      "apiVersion": 1,
+      "requires": [
+        "smtp"
+      ],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "fc25dddb2c61be6c3849ff723823110e370ebd29261f1de6aae6b7245db5c292"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "8db6f616fdbb8ebddd5304aa5a783de868e49b9a01f23b1a518f7eb7434691eb"
+        },
+        {
+          "path": "smtp.js",
+          "sha256": "7da144aca991a2dc0745d3384ea695c915978c96596eac94f1ff0cab3c916cff"
+        }
+      ]
+    },
+    {
+      "id": "export-pdf",
+      "name": "Export: PDF",
+      "version": "0.1.0",
+      "description": "Adds a PDF exporter. Renders the chosen export template with the built-in Chromium engine; no extra downloads.",
+      "apiVersion": 1,
+      "requires": [],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "b98683d5c76136e3f2d0eef07b2509504e166401e45dce1e7c252f54c74f87d1"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "edcd2f5541c7c3a8e30473a1e2315351ae046843cf01d05523713d1b045f43bc"
+        }
+      ]
+    },
+    {
+      "id": "export-webhook",
+      "name": "Export: webhook (Slack, Teams, Discord)",
+      "version": "0.1.0",
+      "description": "Adds an exporter that posts the rendered template to an incoming-webhook URL (Slack, Microsoft Teams, Discord, or generic JSON).",
+      "apiVersion": 1,
+      "requires": [],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "6e63eafbbc8956226d2d2387d14ad07b1c2bedb8ee7333dd74338d196af5fd51"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "3fbe60130538df3c4c184165d89e6ae9d9687fbe87463d4d2673334ce71dd0b5"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "name": "Meeting report (LLM)",
+      "version": "0.3.0",
+      "description": "Turns a transcript into a speaker-attributed meeting report with the LLM of your choice (15 vendor presets incl. local models). Handles long meetings by summarising in parts.",
+      "apiVersion": 1,
+      "requires": [
+        "llm"
+      ],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "6c3517158afc791c446e2fa3b5679e668df567578de0f902b83d61e0fa222843"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "58aa5d47e6e46abdaa97d13319c5d9664c2d759299403ac531b4e10ebf6736c7"
+        },
+        {
+          "path": "vendors.js",
+          "sha256": "c58db78043b9e0c39945e02ae821619335293992e24342773d2ee04d02ab5198"
+        }
+      ]
+    },
+    {
+      "id": "transcribe",
+      "name": "Transcription (Whisper API)",
+      "version": "0.3.0",
+      "description": "Transcribes recordings per speaker through any OpenAI-compatible /audio/transcriptions endpoint (OpenAI, local whisper server, ...). Splits long audio, skips silence and filters hallucinations.",
+      "apiVersion": 1,
+      "requires": [
+        "stt"
+      ],
+      "files": [
+        {
+          "path": "audio.js",
+          "sha256": "ddd346f21c5e6c92534d8a00e3f91aecfdd21a2ecfa9479a2675d7f26795e615"
+        },
+        {
+          "path": "index.js",
+          "sha256": "9da322764733329db33b03febfc4d444324fbf71e86d673b42ce9b987afbe9ed"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "d3a28df52a75709ff66a05dba7e7aaf5b7745fe7d788a91ec5ef53fc79cd8ae9"
+        }
+      ]
+    },
+    {
+      "id": "whisper-local",
+      "name": "Local Whisper (add-on)",
+      "version": "0.3.0",
+      "description": "One-click local speech-to-text server (whisper.cpp). Downloads are verified with SHA-256. The server runs only while BotLens runs. Windows only for now.",
+      "apiVersion": 1,
+      "requires": [],
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "3a3a6fa2e6a089ea4ac7e92b1f7c53bac0a102f444425a7519cd7bd04dea1463"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "8fe2464fa427df22702fa67949654077be97d4d5b02b5d12f4fdd9baa769ce21"
+        }
+      ]
+    }
+  ]
+}
