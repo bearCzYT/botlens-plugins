@@ -1,0 +1,11 @@
+{
+  "id": "captions",
+  "name": "Live captions",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "Near-live captions in the voice room: each finished utterance is sent to your speech-to-text connection and shown with the speaker's name. Needs a fast STT endpoint (e.g. Local Whisper).",
+  "requires": ["stt"],
+  "ui": { "settings": [ { "key": "connectionId", "label": "Speech-to-text connection", "type": "connection", "kind": "stt" } ] },
+  "voiceControls": [ { "id": "captions", "label": "Live captions", "icon": "captions", "rpc": "toggle" } ]
+}

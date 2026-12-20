@@ -1,0 +1,28 @@
+{
+  "id": "whisper-local",
+  "name": "Local Whisper (add-on)",
+  "version": "0.3.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "One-click local speech-to-text server (whisper.cpp). Downloads are verified with SHA-256. The server runs only while BotLens runs. Windows only for now.",
+  "ui": {
+    "settings": [
+      { "key": "model", "label": "Model", "type": "select", "default": "base", "options": [
+        { "value": "tiny", "label": "tiny – 75 MB (fastest, weakest)" },
+        { "value": "base", "label": "base – 142 MB" },
+        { "value": "small", "label": "small – 466 MB (good balance)" },
+        { "value": "medium", "label": "medium – 1.5 GB" },
+        { "value": "large-v3-turbo", "label": "large-v3-turbo – 1.6 GB (best, wants a GPU)" } ] },
+      { "key": "variant", "label": "Build", "type": "select", "default": "cpu", "options": [
+        { "value": "cpu", "label": "CPU (works everywhere)" }, { "value": "cuda", "label": "NVIDIA GPU (CUDA 12)" } ] },
+      { "key": "autostart", "label": "Start the server together with BotLens", "type": "boolean", "default": true }
+    ],
+    "actions": [
+      { "id": "install", "label": "Install / change model", "rpc": "install", "confirm": "BotLens will download whisper.cpp for Windows (github.com/ggml-org/whisper.cpp) and the selected model (huggingface.co/ggerganov/whisper.cpp). Both are verified with SHA-256 before use. Continue?" },
+      { "id": "start", "label": "Start", "rpc": "start" },
+      { "id": "stop", "label": "Stop", "rpc": "stop" },
+      { "id": "uninstall", "label": "Uninstall", "rpc": "uninstall", "danger": true, "confirm": "Remove Whisper binaries, models and its connection?" }
+    ],
+    "statusRpc": "status"
+  }
+}
