@@ -1,0 +1,208 @@
+{
+  "id": "report",
+  "name": "Meeting report (LLM)",
+  "version": "0.3.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "Turns a transcript into a speaker-attributed meeting report with the LLM of your choice (15 vendor presets incl. local models). Handles long meetings by summarising in parts.",
+  "requires": [
+    "llm"
+  ],
+  "connectionKinds": [
+    {
+      "kind": "llm",
+      "label": "LLM",
+      "fields": [
+        {
+          "key": "protocol",
+          "label": "Protocol",
+          "placeholder": "openai | anthropic | azure"
+        },
+        {
+          "key": "endpoint",
+          "label": "Endpoint"
+        },
+        {
+          "key": "model",
+          "label": "Model"
+        },
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "secret": true,
+          "optional": true
+        }
+      ],
+      "presets": [
+        {
+          "id": "anthropic",
+          "label": "Anthropic (Claude)",
+          "values": {
+            "protocol": "anthropic",
+            "endpoint": "https://api.anthropic.com",
+            "model": "claude-sonnet-5-5"
+          }
+        },
+        {
+          "id": "openai",
+          "label": "OpenAI",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.openai.com/v1",
+            "model": "gpt-5"
+          }
+        },
+        {
+          "id": "gemini",
+          "label": "Google Gemini",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "model": "gemini-2.5-pro"
+          }
+        },
+        {
+          "id": "deepseek",
+          "label": "DeepSeek",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.deepseek.com/v1",
+            "model": "deepseek-chat"
+          }
+        },
+        {
+          "id": "azure",
+          "label": "Microsoft Azure OpenAI",
+          "note": "Microsoft Copilot itself has no public API; Azure OpenAI is the Microsoft option. The endpoint must include the deployment.",
+          "values": {
+            "protocol": "azure",
+            "endpoint": "https://<resource>.openai.azure.com/openai/deployments/<deployment>",
+            "model": "<deployment>"
+          }
+        },
+        {
+          "id": "xai",
+          "label": "xAI (Grok)",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.x.ai/v1",
+            "model": "grok-4"
+          }
+        },
+        {
+          "id": "mistral",
+          "label": "Mistral AI",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.mistral.ai/v1",
+            "model": "mistral-large-latest"
+          }
+        },
+        {
+          "id": "groq",
+          "label": "Groq",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.groq.com/openai/v1",
+            "model": "llama-3.3-70b-versatile"
+          }
+        },
+        {
+          "id": "openrouter",
+          "label": "OpenRouter",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://openrouter.ai/api/v1",
+            "model": "anthropic/claude-sonnet-5-5"
+          }
+        },
+        {
+          "id": "together",
+          "label": "Together AI",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.together.xyz/v1",
+            "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+          }
+        },
+        {
+          "id": "perplexity",
+          "label": "Perplexity",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.perplexity.ai",
+            "model": "sonar-pro"
+          }
+        },
+        {
+          "id": "cohere",
+          "label": "Cohere",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "https://api.cohere.ai/compatibility/v1",
+            "model": "command-a-03-2025"
+          }
+        },
+        {
+          "id": "ollama",
+          "label": "Ollama (local)",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "http://localhost:11434/v1",
+            "model": "llama3.1"
+          }
+        },
+        {
+          "id": "lmstudio",
+          "label": "LM Studio (local)",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "http://localhost:1234/v1",
+            "model": "local-model"
+          }
+        },
+        {
+          "id": "vllm",
+          "label": "vLLM / other OpenAI-compatible",
+          "values": {
+            "protocol": "openai",
+            "endpoint": "http://localhost:8000/v1",
+            "model": "model-name"
+          }
+        }
+      ]
+    }
+  ],
+  "ui": {
+    "settings": [
+      {
+        "key": "connectionId",
+        "label": "LLM connection",
+        "type": "connection",
+        "kind": "llm"
+      },
+      {
+        "key": "auto",
+        "label": "Create the report automatically after the transcript",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "postChannelId",
+        "label": "Also post the report to a Discord channel",
+        "type": "discord-channel",
+        "hint": "Needs Send Messages + Attach Files in that channel. The report is always saved as report.md."
+      }
+    ]
+  },
+  "recordingStage": {
+    "id": "report",
+    "label": "Report",
+    "output": "report.md",
+    "needs": "transcript.md",
+    "run": {
+      "label": "Generate report",
+      "rpc": "run"
+    }
+  }
+}

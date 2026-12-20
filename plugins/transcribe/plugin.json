@@ -1,0 +1,36 @@
+{
+  "id": "transcribe",
+  "name": "Transcription (Whisper API)",
+  "version": "0.3.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "Transcribes recordings per speaker through any OpenAI-compatible /audio/transcriptions endpoint (OpenAI, local whisper server, ...). Splits long audio, skips silence and filters hallucinations.",
+  "requires": ["stt"],
+  "connectionKinds": [
+    {
+      "kind": "stt",
+      "label": "Speech-to-text endpoint",
+      "fields": [
+        { "key": "endpoint", "label": "Endpoint", "placeholder": "https://api.openai.com/v1 or http://127.0.0.1:8178/v1" },
+        { "key": "model", "label": "Model", "placeholder": "whisper-1", "optional": true },
+        { "key": "language", "label": "Language code", "placeholder": "cs, en, ... (empty = auto)", "optional": true },
+        { "key": "apiKey", "label": "API key", "secret": true, "optional": true }
+      ],
+      "presets": [
+        { "id": "openai", "label": "OpenAI Whisper", "values": { "endpoint": "https://api.openai.com/v1", "model": "whisper-1" } },
+        { "id": "groq", "label": "Groq Whisper", "values": { "endpoint": "https://api.groq.com/openai/v1", "model": "whisper-large-v3-turbo" } },
+        { "id": "local", "label": "Local server", "values": { "endpoint": "http://127.0.0.1:8178/v1", "model": "local" } }
+      ]
+    }
+  ],
+  "ui": {
+    "settings": [
+      { "key": "connectionId", "label": "Transcription connection", "type": "connection", "kind": "stt" },
+      { "key": "auto", "label": "Transcribe automatically after a recording", "type": "boolean", "default": true }
+    ]
+  },
+  "recordingStage": {
+    "id": "transcribe", "label": "Transcript", "output": "transcript.md", "needs": "meeting.json",
+    "run": { "label": "Transcribe", "rpc": "run" }
+  }
+}
